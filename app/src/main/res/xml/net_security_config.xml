@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- 允许所有 HTTP 协议-->
+    <base-config cleartextTrafficPermitted="true" />
+
+    <!-- 允许指定的域名可以走 HTTP 协议-->
+    <!--    <domain-config cleartextTrafficPermitted="true">-->
+    <!--        <domain includeSubdomains="true">api-test.gameschalo.com</domain>-->
+    <!--        <domain includeSubdomains="true">log.test.v-mate.mobi</domain>-->
+    <!--        <domain includeSubdomains="true">test-api-in.cbrcg.com</domain>-->
+    <!--        <domain includeSubdomains="true">pay.bmartpay.com</domain>-->
+    <!--        <domain includeSubdomains="true">bigfun.xiaoxiangwan.com</domain>-->
+    <!--        <domain includeSubdomains="true">47.74.180.115</domain>-->
+    <!--    </domain-config>-->
+</network-security-config>

@@ -1,0 +1,41 @@
+{
+    "build": {
+        "application_id": "com.test7xbet.in.welfare",
+        "res_value": {
+            "app_name": "us-fortuneWinGpDemo"
+        },
+        "sign": {
+            "store_file": "src/usGpDemo/cocos.keystore",
+            "store_password": "123456",
+            "key_alias": "debug_keystore",
+            "key_password": "123456"
+        },
+        "sourceSets": {
+            "assetsSrcDirs": ["src/eagle/assets"],
+            "resSrcDirs": ["src/eagle/res"]
+        }
+    },
+    "game": {
+        "sub_anm": "xbet",
+        "skin_a": "eagle2",
+        "skin": "skin-xbet-us",
+        "privacy_policy_url": "https://google.com",
+        "terms_of_service_url": "https://google.com",
+        "gc_url_debug": "https://ef9.elfmidan.com",
+        "gc_url_release": "https://ef9.elfmidan.com",
+        "gut_api_path": "/1147538",
+        "update_perceive": true,
+        "update_skin": "eagle3",
+        "appsflyer": {
+            "enable": true,
+            "dev_key": "oijfUKJrwMBXWoLazx2o2b"
+        },
+        "ads": {
+            "enable": true,
+            "app_id": "69eb1994497433e470cd9354",
+            "interstitial_placement_id": "INTERSTITIAL-5293108",
+            "rewarded_ads_placement_id": "REWARDED-9964530",
+            "banner_placement_id": "BANNER-7911663"
+        }
+    }
+}

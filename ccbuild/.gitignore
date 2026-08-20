@@ -1,0 +1,29 @@
+# native
+**/data-gg-hot-update.zip
+
+# Android
+**/android*/assets
+**/android*/proj
+**/android*/data-backup/
+
+# iOS
+**/debug/ios/proj
+
+**/ios/assets
+**/ios/script-backup
+
+**/ios/proj/**/archives/*
+**/ios/proj/**/boost/*
+**/ios/proj/**/build/*
+**/ios/proj/**/*.build/*
+**/ios/proj/**/CMakeFiles/*
+**/ios/proj/**/CMakeScripts/*
+**/ios/proj/**/cfg.cmake
+**/ios/proj/**/Pods/*
+**/ios/proj/**/Debug-iphonesimulator/*
+**/ios/proj/**/EagerLinkingTBDs/*
+**/ios/proj/**/generated/cocos/bindings/auto/temp/*
+
+**/ios/proj/**/*.xcodeproj/xcuserdata/*
+**/ios/proj/**/*.xcodeproj/project.xcworkspace/xcuserdata/*.xcuserdatad/
+**/ios/proj/**/*.xcworkspace/xcuserdata/*

@@ -1,0 +1,307 @@
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+apply plugin: 'org.lsposed.lsparanoid'
+lsparanoid {
+    seed = 20260820
+    global = true
+    includeDependencies = false
+}
+
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+// 收集渠道配置
+// key: flavorName
+// value: flavorConfig
+def flavorConfigMap = [:]
+project.file("src").eachFile() { file ->
+    def flavorName = file.getName()
+    File configJsonFile = project.file("src/${flavorName}/config.json")
+    if (configJsonFile.exists()) {
+        def flavorConfig = new JsonSlurper().parse(configJsonFile);
+        flavorConfigMap.put(flavorName, flavorConfig)
+    }
+}
+
+// 获取当前 git 的 commit id
+def commitId = "git rev-parse --short HEAD".execute().text.trim()
+println("Commit Id: " + commitId)
+
+// 当前打包渠道
+def targetFlavorName = project.hasProperty('targetFlavor') ? project.getProperty("targetFlavor") : ""
+if (targetFlavorName != "") {
+    targetFlavorName = targetFlavorName.substring(0, 1).toLowerCase() + targetFlavorName.substring(1);
+}
+println("Target Flavor: " + targetFlavorName)
+
+// 版本信息
+def appVersionCodeStr = project.hasProperty('appVersionCode') ? project.getProperty("appVersionCode") : AppVersionCode + ""
+def appVersionName = project.hasProperty('appVersionName') ? project.getProperty("appVersionName") : AppVersionName
+println("App Version Name: " + appVersionName)
+println("App Version Code: " + appVersionCodeStr)
+
+// 是否采用传统打包方式去压缩 .so
+def enableLegacyPackaging = project.hasProperty('enableLegacyPackaging') ? project.getProperty('enableLegacyPackaging').toBoolean() : false
+println("Enable Legacy Packaging(本次构建是否压缩so文件和dex文件): " + enableLegacyPackaging)
+
+// 是否开启原生日志
+def enableNativeLog = project.hasProperty('enableNativeLog') ? project.getProperty('enableNativeLog').toBoolean() : false
+println("Enable Native Log(本次构建是否输出原生日志): " + enableNativeLog)
+
+// 输出目录
+def outPutDirPath = project.hasProperty('outputDir') ? project.getProperty('outputDir') : new File(project.rootDir, "outputs").absolutePath
+println("包输出目录: " + outPutDirPath)
+
+// 输出本次构建渠道配置
+println("本次构建渠道配置")
+println(JsonOutput.prettyPrint(JsonOutput.toJson(flavorConfigMap.get(targetFlavorName))))
+
+android {
+    namespace "com.eag.agl.gle"
+    ndkVersion and.ndkVersion
+    buildToolsVersion and.buildToolsVersion
+    compileSdkVersion and.compileSdkVersion
+
+    defaultConfig {
+        minSdkVersion and.defaultConfig.minSdkVersion
+        targetSdkVersion and.defaultConfig.targetSdkVersion
+        versionCode Integer.parseInt(appVersionCodeStr)
+        versionName appVersionName
+        multiDexEnabled true
+        resourceConfigurations += ['en']
+
+        manifestPlaceholders = [
+                // commit id
+                commit_id: commitId
+        ]
+
+        externalNativeBuild {
+            cmake {
+                targets "cocos"
+                arguments "-DRES_DIR=${cocos.resPath}", "-DCOCOS_X_PATH=${cocos.enginePath}/native", "-DANDROID_STL=c++_static", "-DANDROID_TOOLCHAIN=clang", "-DANDROID_ARM_NEON=TRUE"
+            }
+            ndk {
+                //noinspection ChromeOsAbiSupport
+                abiFilters PROP_APP_ABI.split(':')
+            }
+        }
+        ndk {
+            // noinspection ChromeOsAbiSupport
+            abiFilters PROP_APP_ABI.split(':')
+        }
+
+    }
+
+    externalNativeBuild {
+        cmake {
+            path "src/main/cpp/android/CMakeLists.txt"
+        }
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
+    compileOptions {
+        sourceCompatibility and.compileOptions.sourceCompatibility
+        targetCompatibility and.compileOptions.targetCompatibility
+    }
+
+    splits {
+        abi {
+            enable true
+            reset()
+        }
+    }
+
+    // 打包选项
+    packagingOptions {
+        jniLibs {
+            // 针对.so是否采用传统（默认）打包方式
+            // true
+            //    .so 会压缩，因此「纯」APK包体体积会变小
+            //    在安装后需要解压.so放到手机上，这会需要额外的安装时间，同时因为需要解压到手机上，安装后的包体体积也会变大
+            //
+            //    结论：如果是以线下包的形式分发，那么建议开启这个选项
+            //
+            // false（默认值）
+            //    .so 不会压缩，因此会带来下面优点
+            //    减小应用安装大小，因为平台可以直接从已安装的 APK 访问原生库，而无需创建库的副本。
+            //    减小下载文件大小，因为在 APK 或 Android App Bundle 中添加未压缩的原生库通常可提高 Play 商店的压缩率。
+            //
+            //    结论：如果是在GooglePlay上分发，那么建议关闭这个选项
+            useLegacyPackaging = enableLegacyPackaging
+        }
+        dex {
+            useLegacyPackaging = enableLegacyPackaging
+        }
+    }
+
+    signingConfigs {
+        // 各个渠道的配置
+        flavorConfigMap.each { flavorName, flavorConfig ->
+            "$flavorName" {
+                storeFile file(flavorConfig.build.sign.store_file)
+                storePassword flavorConfig.build.sign.store_password
+                keyAlias flavorConfig.build.sign.key_alias
+                keyPassword flavorConfig.build.sign.key_password
+                v1SigningEnabled true
+                v2SigningEnabled true
+            }
+        }
+    }
+
+    sourceSets {
+        // 各个渠道的配置
+        flavorConfigMap.each { flavorName, flavorConfig ->
+            "$flavorName" {
+                if (flavorConfig.build.sourceSets != null) {
+                    if (flavorConfig.build.sourceSets.assetsSrcDirs != null) {
+                        assets.srcDirs += flavorConfig.build.sourceSets.assetsSrcDirs
+                    }
+                    if (flavorConfig.build.sourceSets.javaSrcDirs != null) {
+                        java.srcDirs += flavorConfig.build.sourceSets.javaSrcDirs
+                    }
+                    if (flavorConfig.build.sourceSets.resSrcDirs != null) {
+                        res.srcDirs += flavorConfig.build.sourceSets.resSrcDirs
+                    }
+                }
+            }
+        }
+    }
+
+    // 定义风味维度
+    flavorDimensions.add("channel")
+    // 定义产品维度
+    productFlavors {
+        // 各个渠道的配置
+        flavorConfigMap.each { flavorName, flavorConfig ->
+            "$flavorName" {
+                dimension "channel"
+                // ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+                // 应用配置
+
+                // 签名配置
+                signingConfig signingConfigs[flavorName]
+                // 应用包名
+                applicationId flavorConfig.build.application_id
+                // 应用名字
+                resValue "string", "app_name", "${flavorConfig.build.res_value.app_name}"
+                // 游戏配置
+                buildConfigField "String", "game", "\"${JsonOutput.toJson(flavorConfig.game).replaceAll('"', '\\\\"')}\""
+                // 游戏配置
+                buildConfigField "String", "af_dev_key", "\"${flavorConfig.game.appsflyer.dev_key}\""
+                // 是否开启原生平台日志
+                buildConfigField "boolean", "enableNativeLog", "${enableNativeLog}"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            debuggable false
+            jniDebuggable false
+            renderscriptDebuggable false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            ndk {
+                debugSymbolLevel = "NONE"
+            }
+            externalNativeBuild {
+                cmake {
+                    arguments "-DHIDE_SYMBOLS=ON"
+                }
+            }
+        }
+        debug {
+            debuggable true
+            jniDebuggable true
+            renderscriptDebuggable true
+            signingConfig release.signingConfig
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
+        viewBinding = true
+    }
+}
+
+project.afterEvaluate {
+    println("> AfterEvaluate project: ${project.name}")
+
+    android.applicationVariants.all { variant ->
+        // 截取出这次 Bundle 的任务渠道和构建类型 e.g. gpDemoRelease
+        def flavorBuildType = variant.flavorName + variant.buildType.name.capitalize();
+
+        def androidBuildType = "Android${variant.buildType.name.capitalize()}"
+        def gameBuildType = "Game${cocos.gameDebug ? "Debug" : "Release"}"
+
+        // 计算 apk/aab 名字 e.g. xbetDemoOffline
+        def dstFileName = variant.flavorName.capitalize()
+        if (androidBuildType.containsIgnoreCase("debug") || gameBuildType.containsIgnoreCase("debug")) {
+            dstFileName += "_v${variant.versionName}_${commitId}_${androidBuildType}_${gameBuildType}_${new Date().format("yyyy_MM_dd'T'HH_mm_ss")}"
+        } else {
+            dstFileName += "_v${variant.versionName}_${commitId}"
+        }
+
+        // 创建复制构建后的 aab 到输出目录的任务，并在生成 aab 的任务之后执行
+        def copyAabToOutputDirTask = "copy${flavorBuildType.capitalize()}AabToOutputDir"
+        def defaultAabSrcName = "app-${variant.flavorName}-${variant.buildType.name}.aab"
+        def defaultAabEndName = "${dstFileName}.aab"
+        project.tasks.register(copyAabToOutputDirTask, Copy) {
+            from "${buildDir}/outputs/bundle/${flavorBuildType}"
+            into new File(outPutDirPath)
+            include "*.aab"
+            rename defaultAabSrcName, defaultAabEndName
+        }
+        project.tasks.findByName("bundle${flavorBuildType.capitalize()}").finalizedBy(copyAabToOutputDirTask)
+
+        // 复制构建后的APK到输出目录
+        variant.getAssembleProvider().get().doLast {
+            copy {
+                from variant.outputs[0].outputFile
+                into new File(outPutDirPath)
+                include "**/*.apk"
+                rename "(.*).apk", dstFileName + ".apk"
+            }
+        }
+
+        // 2. 在 mergeAssets 任务之后，将游戏资源复制到 Android apk/aab 的 assets 目录
+        delete variant.mergeAssetsProvider.get().outputDir
+        variant.mergeAssetsProvider.get().doLast {
+            copy {
+                from "${cocos.resPath}/data"
+                into outputDir
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation project(':cocos-lib')
+
+    // Android Logger
+    implementation 'androidx.annotation:annotation:1.10.0'
+    implementation 'com.orhanobut:logger:2.2.0'
+
+    // WebView Activity
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation "androidx.webkit:webkit:1.17.0"
+
+    // AppsFlyer
+    implementation 'com.appsflyer:af-android-sdk:7.0.1'
+    implementation 'com.android.installreferrer:installreferrer:2.2'
+    implementation 'com.google.android.gms:play-services-appset:16.1.0'
+
+    // Vungle
+    implementation 'com.vungle:vungle-ads:7.7.7'
+
+    // 依赖 Google ads identifier 以获取 GAID
+    implementation "com.google.android.gms:play-services-ads-identifier:18.3.0"
+
+    // Google App Set Id
+    implementation 'com.google.android.gms:play-services-appset:16.1.0'
+}

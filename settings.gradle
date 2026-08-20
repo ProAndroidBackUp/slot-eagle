@@ -1,0 +1,36 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
+        maven { url "https://maven.aliyun.com/repository/jcenter" }
+    }
+}
+
+// Cocos 的原生引擎路径
+def enginePath = ""
+
+// 读取 cocos 本地配置
+InputStream inputStream = new File(rootProject.projectDir, 'cocos.properties').newDataInputStream();
+Properties properties = new Properties()
+properties.load(inputStream)
+if (properties.containsKey("cocos.engine.path")) {
+    enginePath = new File(rootProject.projectDir, properties.getProperty("cocos.engine.path")).getAbsolutePath()
+}
+println(">> Cocos Engine Path: ${enginePath}")
+
+
+// ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+include ':app'
+include ':cocos-lib'
+project(':cocos-lib').projectDir = new File("${enginePath}/native/cocos/platform/android/libcocos2dx")

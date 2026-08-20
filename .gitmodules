@@ -1,0 +1,6 @@
+[submodule "engine-mac"]
+	path = engine-mac
+	url = https://gitee.com/nnn-pro/engine-mac.git
+[submodule "engine-windows"]
+	path = engine-windows
+	url = https://gitee.com/nnn-pro/engine-windows.git

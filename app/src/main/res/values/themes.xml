@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 不全屏 WebView Activity-->
+    <style name="Theme.Game.WithTitle" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <!-- ActionBar 背景颜色-->
+        <item name="colorPrimary">@color/title_bar_bg</item>
+        <!-- 系统状态栏背景颜色 -->
+        <item name="android:statusBarColor">@color/title_bar_bg</item>
+        <!-- ActionBar 标题文字颜色-->
+        <item name="android:textColorPrimary">@android:color/white</item>
+    </style>
+
+    <!-- 全屏 WebView Activity-->
+    <style name="Theme.Game.FullScreen" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+    </style>
+</resources>

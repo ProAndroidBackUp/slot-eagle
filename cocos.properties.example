@@ -1,0 +1,6 @@
+# 指定本次打包采用的 Cocos 引擎相对于项目的路径，目前支持设置以下值：
+#
+# cocos.engine.path=engine-windows
+# cocos.engine.path=engine-mac
+#
+cocos.engine.path=engine-mac

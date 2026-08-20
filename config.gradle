@@ -1,0 +1,69 @@
+// 确定 Cocos 的原生引擎路径
+def enginePath = ""
+InputStream inputStream = new File(rootProject.projectDir, 'cocos.properties').newDataInputStream();
+Properties properties = new Properties()
+properties.load(inputStream)
+if (properties.containsKey("cocos.engine.path")) {
+    enginePath = new File(rootProject.projectDir, properties.getProperty("cocos.engine.path")).getAbsolutePath()
+}
+println(">> Cocos Engine Path: ${enginePath}")
+
+// 获取 Cocos 游戏资源路径
+// 1. 从命令行参数中获取
+// 2. 从 local.properties 中获取
+// 3. 从默认路径中获取 `../build/android`
+def resPath = ""
+def resPathFrom = ""
+if (resPath.isEmpty()) {
+    if (rootProject.hasProperty('ccBuildPath')) {
+        resPath = "${rootProject.projectDir}/${rootProject.getProperty("ccBuildPath")}"
+        resPathFrom = "-PccBuildPath"
+    }
+}
+if (resPath.isEmpty()) {
+    File localPropFile = project.rootProject.file('local.properties');
+    if (localPropFile.exists()) {
+        Properties localProp = new Properties()
+        localProp.load(localPropFile.newDataInputStream())
+        def resDir = localProp.getProperty('res.dir')
+        if (resDir != null && !resDir.isEmpty()) {
+            resPath = "${rootProject.projectDir}/${resDir}"
+            resPathFrom = "local.properties"
+        }
+    }
+}
+if (resPath.isEmpty()) {
+    resPath = "${rootProject.projectDir}/ccbuild/kingdom/debug/android"
+    resPathFrom = "default"
+}
+if (resPath.isEmpty()) {
+    throw new Error("Invalid Cocos Assets Path")
+}
+println(">> Cocos Assests Path: ${resPath}")
+println(">> Cocos Assests Path From: ${resPathFrom}")
+
+// 确定 Cocos 游戏资源是否为调试资源
+def gameDebug = true
+if (resPath.contains("release")) {
+    gameDebug = false
+}
+
+// 全局属性
+ext {
+    // android {} 闭包统一配置
+    and = [ndkVersion       : PROP_NDK_VERSION,
+           buildToolsVersion: PROP_BUILD_TOOLS_VERSION,
+           compileSdkVersion: PROP_COMPILE_SDK_VERSION.toInteger(),
+           defaultConfig    : [minSdkVersion   : PROP_MIN_SDK_VERSION.toInteger(),
+                               targetSdkVersion: PROP_TARGET_SDK_VERSION.toInteger(),],
+           compileOptions   : [sourceCompatibility: JavaVersion.VERSION_17,
+                               targetCompatibility: JavaVersion.VERSION_17,],
+           abortOnError     : false,
+           checkLintRelease : false,]
+
+    // cocos 配置
+    cocos = [enginePath: enginePath,
+             resPath   : resPath,
+             gameDebug : gameDebug,]
+}
+

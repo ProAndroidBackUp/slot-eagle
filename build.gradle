@@ -1,0 +1,30 @@
+buildscript {
+    dependencies {
+        // DexCount Gradle Plugin
+        // https://keepsafe.github.io/dexcount-gradle-plugin/
+        // 一个用于辅助分析构建的 APK、AAB、AAR 中方法计数，方法应用数等
+        // classpath 'com.getkeepsafe.dexcount:dexcount-gradle-plugin:4.0.0'
+    }
+}
+
+plugins {
+    // Android Gradle Plugin
+    // https://developer.android.com/studio/releases/gradle-plugin
+    id 'com.android.application' version '8.13.2' apply false
+    id 'com.android.library' version '8.13.2' apply false
+    id 'org.jetbrains.kotlin.android' version '2.4.10' apply false
+
+    // LSParanoid
+    // https://github.com/LSPosed/LSParanoid
+    // 一款字符串混淆插件
+    id 'org.lsposed.lsparanoid' version '0.5.2' apply false
+}
+
+tasks.register('clean', Delete) {
+    delete "${rootProject.projectDir}/outputs"
+    delete "${rootProject.projectDir}/app/.cxx"
+    delete rootProject.buildDir
+}
+
+// 引用全局变量配置
+apply from: "config.gradle"

@@ -1,0 +1,41 @@
+{
+    "build": {
+        "application_id": "com.test7xgame.in.welfare",
+        "res_value": {
+            "app_name": "sunday-jeetWinGpDemo"
+        },
+        "sign": {
+            "store_file": "src/sundayGpDemo/cocos.keystore",
+            "store_password": "123456",
+            "key_alias": "debug_keystore",
+            "key_password": "123456"
+        },
+        "sourceSets": {
+            "assetsSrcDirs": ["src/eagle/assets"],
+            "resSrcDirs": ["src/eagle/res"]
+        }
+    },
+    "game": {
+        "sub_anm": "xbet",
+        "skin_a": "eagle2",
+        "skin": "skin-xbet",
+        "privacy_policy_url": "https://google.com",
+        "terms_of_service_url": "https://google.com",
+        "gc_url_debug": "https://p6030.7xgamein.com",
+        "gc_url_release": "https://p6030.7xgamein.com",
+        "gut_api_path": "/r1",
+        "update_perceive": true,
+        "update_skin": "eagle3",
+        "appsflyer": {
+            "enable": true,
+            "dev_key": "5cQRHjexQGfvwDEXFBJkNm"
+        },
+        "ads": {
+            "enable": true,
+            "app_id": "68c79780aa32c3701fb01d0f",
+            "interstitial_placement_id": "INTERSTITIAL-7362550",
+            "rewarded_ads_placement_id": "REWARDED-4048476",
+            "banner_placement_id": "BANNER-4884175"
+        }
+    }
+}
