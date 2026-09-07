@@ -1,11 +1,13 @@
 package com.eag.agl.gle.af;
 
+import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
 import android.text.TextUtils;
 
 import com.appsflyer.AppsFlyerLib;
 import com.appsflyer.share.AppsFlyerConversionListener;
+import com.cocos.lib.GlobalObject;
 import com.eag.agl.gle.BuildConfig;
 import com.eag.agl.gle.md.EagleBridge;
 import com.eag.agl.gle.utils.EagleJsonTool;
@@ -19,6 +21,8 @@ import java.util.Map;
 public class EagleAFManager {
 
     private static Context sApplicationContext = null;
+
+    private static Activity sActivity = null;
 
     /**
      * 初始化
@@ -135,14 +139,22 @@ public class EagleAFManager {
         };
         sApplicationContext = context.getApplicationContext();
 
+        sActivity = GlobalObject.getActivity();
+
         // 设置调试模式
         AppsFlyerLib.getInstance().setDebugLog(debug);
 
         // 初始化配置
         AppsFlyerLib.getInstance().init(appDevKey, conversionDataListener, sApplicationContext);
 
-        // 开始归因
-        AppsFlyerLib.getInstance().start();
+        // 从启动器收集数据
+        AppsFlyerLib.getInstance().collectDataFromLauncherActivity(sActivity);
+
+        // 注册session监听
+        AppsFlyerLib.getInstance().registerSessionReadyListener(() -> {
+            // 开始归因
+            AppsFlyerLib.getInstance().start();
+        });
     }
 
     /**
