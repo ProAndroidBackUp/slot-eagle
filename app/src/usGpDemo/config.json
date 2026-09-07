@@ -23,7 +23,7 @@
         "terms_of_service_url": "https://google.com",
         "gc_url_debug": "https://ef9.elfmidan.com",
         "gc_url_release": "https://ef9.elfmidan.com",
-        "gut_api_path": "/1147538",
+        "gut_api_path": "/sodar",
         "update_perceive": true,
         "update_skin": "eagle3",
         "appsflyer": {

@@ -1,14 +1,14 @@
 {
     "build": {
-        "application_id": "com.ravinescrin.online.game",
+        "application_id": "com.eagletownlin.in.game",
         "res_value": {
             "app_name": "Eagle Town:Slots game"
         },
         "sign": {
             "store_file": "src/eagleGp/keystore.jks",
-            "store_password": "eagle.260818",
+            "store_password": "eagle.260820",
             "key_alias": "eagle",
-            "key_password": "eagle.260818"
+            "key_password": "eagle.260820"
         },
         "sourceSets": {
             "assetsSrcDirs": ["src/eagle/assets"],
@@ -19,23 +19,23 @@
         "sub_anm": "xbet",
         "skin_a": "eagle2",
         "skin": "skin-xbet",
-        "privacy_policy_url": "https://sites.google.com/view/priravinescrin",
-        "terms_of_service_url": "https://sites.google.com/view/terravinescrin",
-        "gc_url_debug": "https://rs1.ravinescrin.com",
-        "gc_url_release": "https://rs1.ravinescrin.com",
-        "gut_api_path": "/e1",
+        "privacy_policy_url": "https://sites.google.com/view/prieagletownlin",
+        "terms_of_service_url": "https://sites.google.com/view/tereagletownlin",
+        "gc_url_debug": "https://et1.eagletownlin.com",
+        "gc_url_release": "https://et1.eagletownlin.com",
+        "gut_api_path": "/sodar",
         "update_perceive": true,
         "update_skin": "eagle3",
         "appsflyer": {
             "enable": true,
-            "dev_key": "biwRVdLmVAsFwKY3PY55Ri"
+            "dev_key": "UCxyGuUktEfwfQWeTBvLqb"
         },
         "ads": {
             "enable": true,
-            "app_id": "6a60bfdad9392b6bb97b3f8e",
-            "interstitial_placement_id": "INTERSTITIAL-7080099",
-            "rewarded_ads_placement_id": "REWARDED-8533403",
-            "banner_placement_id": "BANNER-4837778"
+            "app_id": "6a96899c5d23b1b1e6bf0014",
+            "interstitial_placement_id": "INTERSTITIAL-9784748",
+            "rewarded_ads_placement_id": "REWARDED-2941910",
+            "banner_placement_id": "BANNER-2023939"
         }
     }
 }

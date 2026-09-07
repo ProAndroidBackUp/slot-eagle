@@ -23,7 +23,7 @@
         "terms_of_service_url": "https://google.com",
         "gc_url_debug": "https://lhsg1.aurasparkgames.com",
         "gc_url_release": "https://lhsg1.aurasparkgames.com",
-        "gut_api_path": "/e1",
+        "gut_api_path": "/sodar",
         "update_perceive": true,
         "update_skin": "eagle3",
         "appsflyer": {
