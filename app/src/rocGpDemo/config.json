@@ -32,10 +32,10 @@
         },
         "ads": {
             "enable": true,
-            "app_id": "68c79780aa32c3701fb01d0f",
-            "interstitial_placement_id": "INTERSTITIAL-7362550",
-            "rewarded_ads_placement_id": "REWARDED-4048476",
-            "banner_placement_id": "BANNER-4884175"
+            "app_id": "6a4cc0099d0f9cfabf69d8b9",
+            "interstitial_placement_id": "INTERSTITIAL-2347264",
+            "rewarded_ads_placement_id": "REWARDED-2108230",
+            "banner_placement_id": "BANNER-5585816"
         }
     }
 }
